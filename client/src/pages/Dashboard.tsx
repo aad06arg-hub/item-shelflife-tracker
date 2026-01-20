@@ -13,9 +13,9 @@ export default function Dashboard() {
     return <DashboardSkeleton />;
   }
 
-  const safeCount = items?.filter(i => getStatus(i.expiryDate) === 'safe').length || 0;
-  const expiringCount = items?.filter(i => getStatus(i.expiryDate) === 'expiring').length || 0;
-  const expiredCount = items?.filter(i => getStatus(i.expiryDate) === 'expired').length || 0;
+  const safeCount = items?.filter(i => getStatus(i.validityEndDate) === 'safe').length || 0;
+  const expiringCount = items?.filter(i => getStatus(i.validityEndDate) === 'expiring').length || 0;
+  const expiredCount = items?.filter(i => getStatus(i.validityEndDate) === 'expired').length || 0;
 
   const chartData = [
     { name: 'Safe', count: safeCount, color: '#10b981' }, // emerald-500

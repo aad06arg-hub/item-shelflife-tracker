@@ -5,7 +5,8 @@ import { z } from "zod";
 // Helper to coerce date fields from JSON strings back to Date objects
 // This is critical because fetch/JSON.parse() returns ISO strings for dates
 const itemSchema = api.items.list.responses[200].element.extend({
-  expiryDate: z.coerce.date(),
+  validityStartDate: z.coerce.date(),
+  validityEndDate: z.coerce.date(),
   createdAt: z.coerce.date().nullable(),
 });
 

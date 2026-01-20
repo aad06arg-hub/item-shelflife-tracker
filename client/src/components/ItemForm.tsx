@@ -12,8 +12,11 @@ import { z } from "zod";
 // Frontend validation schema can be slightly different (e.g. date strings vs Date objects)
 // but we'll coerce before sending to API
 const formSchema = insertItemSchema.extend({
-  expiryDate: z.string().refine((val) => !isNaN(Date.parse(val)), {
-    message: "Invalid date format",
+  validityStartDate: z.string().refine((val) => !isNaN(Date.parse(val)), {
+    message: "Invalid start date format",
+  }),
+  validityEndDate: z.string().refine((val) => !isNaN(Date.parse(val)), {
+    message: "Invalid end date format",
   }),
 });
 
@@ -37,8 +40,11 @@ export function ItemForm({ initialData, onSuccess }: ItemFormProps) {
       name: initialData?.name || "",
       quantity: initialData?.quantity || "",
       // Format date for input type="date"
-      expiryDate: initialData?.expiryDate 
-        ? new Date(initialData.expiryDate).toISOString().split('T')[0] 
+      validityStartDate: initialData?.validityStartDate
+        ? new Date(initialData.validityStartDate).toISOString().split('T')[0]
+        : new Date().toISOString().split('T')[0],
+      validityEndDate: initialData?.validityEndDate 
+        ? new Date(initialData.validityEndDate).toISOString().split('T')[0] 
         : new Date().toISOString().split('T')[0],
     },
   });
@@ -48,7 +54,8 @@ export function ItemForm({ initialData, onSuccess }: ItemFormProps) {
       // Coerce string date back to Date object for the API type
       const payload = {
         ...data,
-        expiryDate: new Date(data.expiryDate),
+        validityStartDate: new Date(data.validityStartDate),
+        validityEndDate: new Date(data.validityEndDate),
       };
 
       if (isEditing && initialData) {
@@ -90,10 +97,10 @@ export function ItemForm({ initialData, onSuccess }: ItemFormProps) {
         <div className="grid grid-cols-2 gap-4">
           <FormField
             control={form.control}
-            name="expiryDate"
+            name="validityStartDate"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Expiry Date</FormLabel>
+                <FormLabel>Validity Start</FormLabel>
                 <FormControl>
                   <Input type="date" {...field} />
                 </FormControl>
@@ -104,8 +111,23 @@ export function ItemForm({ initialData, onSuccess }: ItemFormProps) {
 
           <FormField
             control={form.control}
-            name="quantity"
+            name="validityEndDate"
             render={({ field }) => (
+              <FormItem>
+                <FormLabel>Validity End</FormLabel>
+                <FormControl>
+                  <Input type="date" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+
+        <FormField
+          control={form.control}
+          name="quantity"
+          render={({ field }) => (
               <FormItem>
                 <FormLabel>Quantity / Notes</FormLabel>
                 <FormControl>

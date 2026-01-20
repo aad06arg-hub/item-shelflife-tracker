@@ -6,13 +6,17 @@ import { z } from "zod";
 export const items = pgTable("items", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  expiryDate: timestamp("expiry_date").notNull(),
+  validityStartDate: timestamp("validity_start_date").defaultNow().notNull(),
+  validityEndDate: timestamp("validity_end_date").notNull(),
   quantity: text("quantity"), // Optional quantity or notes
   isNotified: boolean("is_notified").default(false),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const insertItemSchema = createInsertSchema(items).omit({ 
+export const insertItemSchema = createInsertSchema(items, {
+  validityStartDate: z.coerce.date(),
+  validityEndDate: z.coerce.date(),
+}).omit({ 
   id: true, 
   createdAt: true,
   isNotified: true 

@@ -32,10 +32,11 @@ export async function registerRoutes(
   app.post(api.items.create.path, async (req, res) => {
     try {
       const input = api.items.create.input.parse(req.body);
-      // Ensure expiryDate is a Date object (Zod coerces it if strictly typed, but let's be safe)
+      // Ensure date fields are Date objects
       const item = await storage.createItem({
         ...input,
-        expiryDate: new Date(input.expiryDate)
+        validityStartDate: new Date(input.validityStartDate),
+        validityEndDate: new Date(input.validityEndDate)
       });
       res.status(201).json(item);
     } catch (err) {
@@ -54,7 +55,8 @@ export async function registerRoutes(
       const input = api.items.update.input.parse(req.body);
       const updated = await storage.updateItem(Number(req.params.id), {
         ...input,
-        expiryDate: input.expiryDate ? new Date(input.expiryDate) : undefined
+        validityStartDate: input.validityStartDate ? new Date(input.validityStartDate) : undefined,
+        validityEndDate: input.validityEndDate ? new Date(input.validityEndDate) : undefined
       });
       res.json(updated);
     } catch (err) {
@@ -99,28 +101,41 @@ export async function registerRoutes(
       .on('end', async () => {
         for (const row of results) {
           try {
-            // Expecting columns: name, expiry_date, quantity (optional)
+            // Expecting columns: name, validity_start_date, validity_end_date, quantity (optional)
             // Map CSV columns to our schema
             const name = row.name || row.Name || row.item || row.Item;
-            const expiryStr = row.expiry_date || row.Expiry_Date || row.date || row.Date || row.expiry || row.Expiry;
+            
+            const startDateStr = row.validity_start_date || row.Validity_Start_Date || row.validity_start || row.start_date || row.Start_Date || row.start;
+            const endDateStr = row.validity_end_date || row.Validity_End_Date || row.validity_end || row.end_date || row.End_Date || row.expiry_date || row.Expiry_Date || row.expiry; // support old format too
+            
             const quantity = row.quantity || row.Quantity || row.qty;
 
-            if (!name || !expiryStr) {
+            if (!name || !endDateStr) {
               failedCount++;
-              errors.push(`Row missing name or expiry date: ${JSON.stringify(row)}`);
+              errors.push(`Row missing name or validity end date: ${JSON.stringify(row)}`);
               continue;
             }
 
-            const expiryDate = new Date(expiryStr);
-            if (isNaN(expiryDate.getTime())) {
+            const validityEndDate = new Date(endDateStr);
+            if (isNaN(validityEndDate.getTime())) {
               failedCount++;
-              errors.push(`Invalid date format for ${name}: ${expiryStr}`);
+              errors.push(`Invalid end date format for ${name}: ${endDateStr}`);
               continue;
+            }
+            
+            // Optional start date, default to now if missing
+            let validityStartDate = new Date();
+            if (startDateStr) {
+              const parsedStart = new Date(startDateStr);
+              if (!isNaN(parsedStart.getTime())) {
+                validityStartDate = parsedStart;
+              }
             }
 
             await storage.createItem({
               name,
-              expiryDate,
+              validityStartDate,
+              validityEndDate,
               quantity: quantity || null
             });
             successCount++;
@@ -157,10 +172,10 @@ async function seedDatabase() {
     lastWeek.setDate(now.getDate() - 3); // Expired
 
     await storage.createItems([
-      { name: "Milk", expiryDate: nextWeek, quantity: "2 Gallons" },
-      { name: "Eggs", expiryDate: nextWeek, quantity: "1 Dozen" },
-      { name: "Canned Beans", expiryDate: nextMonth, quantity: "5 Cans" },
-      { name: "Yogurt", expiryDate: lastWeek, quantity: "1 Pack" },
+      { name: "Milk", validityStartDate: now, validityEndDate: nextWeek, quantity: "2 Gallons" },
+      { name: "Eggs", validityStartDate: now, validityEndDate: nextWeek, quantity: "1 Dozen" },
+      { name: "Canned Beans", validityStartDate: now, validityEndDate: nextMonth, quantity: "5 Cans" },
+      { name: "Yogurt", validityStartDate: now, validityEndDate: lastWeek, quantity: "1 Pack" },
     ]);
   }
 }

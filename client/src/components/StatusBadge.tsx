@@ -3,7 +3,7 @@ import { differenceInDays } from "date-fns";
 type Status = 'safe' | 'expiring' | 'expired';
 
 interface StatusBadgeProps {
-  expiryDate: Date;
+  validityEndDate: Date;
 }
 
 export function getStatus(date: Date): Status {
@@ -15,8 +15,8 @@ export function getStatus(date: Date): Status {
   return 'safe';
 }
 
-export function StatusBadge({ expiryDate }: StatusBadgeProps) {
-  const status = getStatus(expiryDate);
+export function StatusBadge({ validityEndDate }: StatusBadgeProps) {
+  const status = getStatus(validityEndDate);
   
   const styles = {
     safe: "bg-emerald-50 text-emerald-700 ring-emerald-600/20",

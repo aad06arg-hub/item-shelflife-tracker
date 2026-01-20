@@ -86,7 +86,8 @@ export default function ItemsList() {
               <TableRow className="hover:bg-transparent">
                 <TableHead className="w-[30%]">Name</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Expiry Date</TableHead>
+                <TableHead>Validity Start</TableHead>
+                <TableHead>Validity End</TableHead>
                 <TableHead>Quantity</TableHead>
                 <TableHead className="w-[50px]"></TableHead>
               </TableRow>
@@ -96,10 +97,13 @@ export default function ItemsList() {
                 <TableRow key={item.id} className="group hover:bg-muted/20 transition-colors">
                   <TableCell className="font-medium text-foreground">{item.name}</TableCell>
                   <TableCell>
-                    <StatusBadge expiryDate={item.expiryDate} />
+                    <StatusBadge validityEndDate={item.validityEndDate} />
                   </TableCell>
                   <TableCell className="text-muted-foreground font-mono text-sm">
-                    {format(item.expiryDate, "MMM d, yyyy")}
+                    {format(item.validityStartDate, "MMM d, yyyy")}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground font-mono text-sm">
+                    {format(item.validityEndDate, "MMM d, yyyy")}
                   </TableCell>
                   <TableCell className="text-muted-foreground">{item.quantity || "—"}</TableCell>
                   <TableCell>
