@@ -1,6 +1,6 @@
 
 import { z } from 'zod';
-import { insertItemSchema, items, selectItemSchema } from './schema';
+import { insertItemSchema, items, selectItemSchema, selectNotificationEmailSchema, insertNotificationEmailSchema } from './schema';
 
 export const errorSchemas = {
   validation: z.object({
@@ -17,6 +17,7 @@ export const errorSchemas = {
 
 export const api = {
   items: {
+    // ... items routes
     list: {
       method: 'GET' as const,
       path: '/api/items',
@@ -66,7 +67,6 @@ export const api = {
     uploadCsv: {
       method: 'POST' as const,
       path: '/api/items/upload',
-      // Input is multipart/form-data, not easily typed here with Zod for the body structure itself in the same way
       responses: {
         200: z.object({
           total: z.number(),
@@ -78,6 +78,32 @@ export const api = {
       },
     }
   },
+  emails: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/emails',
+      responses: {
+        200: z.array(selectNotificationEmailSchema),
+      },
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/emails',
+      input: insertNotificationEmailSchema,
+      responses: {
+        201: selectNotificationEmailSchema,
+        400: errorSchemas.validation,
+      },
+    },
+    delete: {
+      method: 'DELETE' as const,
+      path: '/api/emails/:id',
+      responses: {
+        204: z.void(),
+        404: errorSchemas.notFound,
+      },
+    },
+  }
 };
 
 export function buildUrl(path: string, params?: Record<string, string | number>): string {

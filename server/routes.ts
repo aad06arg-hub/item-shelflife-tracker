@@ -154,6 +154,37 @@ export async function registerRoutes(
       });
   });
 
+  // Email Routes
+  app.get(api.emails.list.path, async (req, res) => {
+    const emails = await storage.getEmails();
+    res.json(emails);
+  });
+
+  app.post(api.emails.create.path, async (req, res) => {
+    try {
+      const input = api.emails.create.input.parse(req.body);
+      const email = await storage.createEmail(input);
+      res.status(201).json(email);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({
+          message: err.errors[0].message,
+          field: err.errors[0].path.join('.'),
+        });
+      }
+      throw err;
+    }
+  });
+
+  app.delete(api.emails.delete.path, async (req, res) => {
+    try {
+      await storage.deleteEmail(Number(req.params.id));
+      res.status(204).send();
+    } catch (err) {
+      res.status(404).json({ message: 'Email not found' });
+    }
+  });
+
   return httpServer;
 }
 
