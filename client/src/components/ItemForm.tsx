@@ -137,7 +137,6 @@ export function ItemForm({ initialData, onSuccess }: ItemFormProps) {
               </FormItem>
             )}
           />
-        </div>
 
         <Button type="submit" className="w-full" disabled={isPending}>
           {isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
